@@ -1,9 +1,29 @@
 .dashboard {
     display: flex;
     min-height: calc(100vh - 65px);
+    padding-top: 65px;
 }
 
 .main-content {
     flex: 1;
     padding: 30px;
+}
+
+.sidebar-wrapper {
+    width: 250px;
+    overflow: hidden;
+    flex-shrink: 0;
+    transition: width 0.3s ease;
+}
+
+.sidebar-wrapper.open {
+    width: 250px;
+}
+
+.sidebar-wrapper.closed {
+    width: 0;
+}
+
+.sidebar-wrapper.closed .sidebar {
+    transform: translateX(-100%);
 }

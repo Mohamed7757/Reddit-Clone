@@ -3,12 +3,15 @@ import { useState } from 'react'
 import './Navbar.css'
 import redditIcon from '../assets/reddit-icon.png'
 
-function Navbar() {
+function Navbar(props) {
 
     const [isLoggedIn, setIsLoggedIn] = useState(false)
 
     return (
         <nav className="navbar">
+            <button className="menu-btn" onClick={props.toggleSidebar}>
+                ☰
+            </button>
 
             <div className="navbar-logo">
                 <img src={redditIcon} alt="Reddit Logo" />
@@ -19,6 +22,7 @@ function Navbar() {
                 <input
                     type="text"
                     placeholder="Search Reddit"
+
                 />
             </div>
 

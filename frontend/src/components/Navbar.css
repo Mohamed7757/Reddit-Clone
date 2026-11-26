@@ -6,6 +6,12 @@
     justify-content: space-between;
     padding: 0 30px;
     border-bottom: 1px solid #ddd;
+
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
 }
 
 .navbar-logo {
@@ -28,6 +34,8 @@
 .navbar-search {
     width: 40%;
 }
+
+
 
 .navbar-search input {
     width: 100%;
@@ -76,4 +84,12 @@
 
 .signup-btn:hover {
     background-color: #e03d00;
+}
+
+.menu-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #333;
 }

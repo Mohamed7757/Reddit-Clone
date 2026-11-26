@@ -1,9 +1,16 @@
 .sidebar {
     width: 250px;
-    min-height: calc(100vh - 65px);
+    height: calc(100vh - 65px);
     background-color: white;
     padding: 25px 15px;
     border-right: 1px solid #ddd;
+
+    position: fixed;
+    top: 65px;
+    left: 0;
+    overflow-y: auto;
+
+    transition: transform 0.3s ease;
 }
 
 .sidebar-section {
