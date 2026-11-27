@@ -2,8 +2,39 @@
 import './PostCard.css'
 import { FiArrowUp, FiArrowDown } from 'react-icons/fi'
 import { FaRegCommentAlt } from 'react-icons/fa'
+import { useState } from 'react'
 
 function PostCard() {
+    const [votes, setVotes] = useState(125)
+    const [userVote, setUserVote] = useState(0)   // 1 for upvote, -1 for downvote, 0 for no vote
+
+    function handleUpvote() {
+        if (userVote === 1) {
+            setVotes(votes - 1)
+            setUserVote(0)
+        } else if (userVote === -1) {
+            setVotes(votes + 2)
+            setUserVote(1)
+        } else {
+            setVotes(votes + 1)
+            setUserVote(1)
+        }
+    }
+    function handleDownvote() {
+        if (userVote === -1) {
+            setVotes(votes + 1)
+            setUserVote(0)
+        } else if (userVote === 1) {
+            setVotes(votes - 2)
+            setUserVote(-1)
+        } else {
+            setVotes(votes - 1)
+            setUserVote(-1)
+        }
+    }
+
+
+
     return (
         <div className="post-card">
 
@@ -33,14 +64,14 @@ function PostCard() {
 
             <div className="post-footer">
 
-                <div className="post-votes">
-                    <button className="vote-btn upvote-btn">
+                <div className={`post-votes ${userVote === 1 ? 'upvoted' : userVote === -1 ? 'downvoted' : ''}`}>
+                    <button className="vote-btn upvote-btn" onClick={handleUpvote}>
                         <FiArrowUp />
                     </button>
 
-                    <span className="vote-count">125</span>
+                    <span className="vote-count">{votes}</span>
 
-                    <button className="vote-btn downvote-btn">
+                    <button className="vote-btn downvote-btn" onClick={handleDownvote}>
                         <FiArrowDown />
                     </button>
                 </div>
