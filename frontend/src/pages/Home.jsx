@@ -1,32 +1,63 @@
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Navbar from '../components/Navbar'
 import Sidebar from '../components/Sidebar'
 import PostCard from '../components/PostCard'
+import CreatePost from './CreatePost'
 import './Home.css'
 
 function Home() {
 
     const [sidebarOpen, setSidebarOpen] = useState(true)
+    const [showCreatePost, setShowCreatePost] = useState(false)
+    const [posts, setPosts] = useState([])
+
+    async function fetchPosts() {
+        try {
+            const response = await fetch(
+                'http://localhost:5000/communities/community1/posts'
+            )
+
+            const data = await response.json()
+
+            setPosts(data)
+
+        } catch (error) {
+            console.error('Error fetching posts:', error)
+        }
+    }
+
+    useEffect(() => {
+        fetchPosts()
+    }, [])
 
     return (
         <div>
             <Navbar
                 toggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+                onCreatePost={() => setShowCreatePost(true)}
             />
 
             <div className="dashboard">
 
                 <div className={`sidebar-wrapper ${sidebarOpen ? 'open' : 'closed'}`}>
-                    <Sidebar />
+                    <Sidebar onHomeClick={() => {
+                        setShowCreatePost(false)
+                        fetchPosts()
+                    }} />
                 </div>
 
                 <main className="main-content">
-                    <PostCard />
-                    <PostCard />
-                    <PostCard />
-                    <PostCard />
-                    <PostCard />
+                    {showCreatePost ? (
+                        <CreatePost />
+                    ) : (
+                        <>
+                            {posts.map(post => (
+                                <PostCard key={post.id} post={post} />
+                            ))}
+                        </>
+                    )}
+
                 </main>
 
             </div>

@@ -5,7 +5,7 @@ import redditIcon from '../assets/reddit-icon.png'
 
 function Navbar(props) {
 
-    const [isLoggedIn, setIsLoggedIn] = useState(false)
+
 
     return (
         <nav className="navbar">
@@ -27,27 +27,13 @@ function Navbar(props) {
             </div>
 
             <div className="navbar-buttons">
-
-                {isLoggedIn ? (
-                    <>
-                        <button className="create-post-btn">
-                            + Create Post
-                        </button>
-
-                    </>
-                ) : (
-                    <>
-                        <button className="login-btn">
-                            Log In
-                        </button>
-
-                        <button className="signup-btn">
-                            Sign Up
-                        </button>
-                    </>
-                )}
-
+                <button className="create-post-btn" onClick={props.onCreatePost}>
+                    + Create Post
+                </button>
             </div>
+
+
+
 
         </nav>
     )
