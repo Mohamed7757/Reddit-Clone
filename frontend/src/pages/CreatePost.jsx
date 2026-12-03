@@ -1,7 +1,7 @@
-import './Community.css'
+import './CreatePost.css'
 import { useState } from 'react'
 
-function Community() {
+function CreatePost() {
 
 
     const [title, setTitle] = useState('')
@@ -81,4 +81,4 @@ function Community() {
     )
 }
 
-export default Community
+export default CreatePost
