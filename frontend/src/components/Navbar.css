@@ -67,7 +67,7 @@
     color: #333;
 }
 
-.login-btn {
+.nav-login-btn {
     background-color: #e5ebee;
     color: #333;
 }
@@ -78,7 +78,7 @@
 }
 
 .create-post-btn:hover,
-.login-btn:hover {
+.nav-login-btn:hover {
     background-color: #dce1e5;
 }
 
@@ -92,4 +92,7 @@
     font-size: 24px;
     cursor: pointer;
     color: #333;
+}
+.navbar-logo {
+    cursor: pointer;
 }
