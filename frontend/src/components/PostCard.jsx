@@ -1,12 +1,14 @@
 
 import './PostCard.css'
-import { FiArrowUp, FiArrowDown } from 'react-icons/fi'
+import { UpArrow, DownArrow } from './VoteArrows'
 import { FaRegCommentAlt } from 'react-icons/fa'
+import { FiMoreHorizontal } from 'react-icons/fi'
 import { useState } from 'react'
 
 function PostCard({ post }) {
     const [votes, setVotes] = useState(0)
     const [userVote, setUserVote] = useState(0)   // 1 for upvote, -1 for downvote, 0 for no vote
+    const [menuOpen, setMenuOpen] = useState(false)
 
 
     async function handleVote(value) {
@@ -66,11 +68,39 @@ function PostCard({ post }) {
                 </div>
 
                 <div className="post-info">
-                    <span className="community-name">r/programming</span>
-                    <span className="post-time">2 hours ago</span>
+                    <div className="community-row">
+                        <span className="community-name">r/programming</span>
+                        <button className="join-btn">Join</button>
+
+                    </div>
                 </div>
 
-                <button className="join-btn">Join</button>
+                <div className="post-menu-container">
+                    <button
+                        className="post-menu-btn"
+                        onClick={() => setMenuOpen(!menuOpen)}
+                    >
+                        <FiMoreHorizontal />
+                    </button>
+
+                    {menuOpen && (
+                        <div className="post-menu">
+                            <button
+                                className="menu-item"
+                                onClick={() => setMenuOpen(false)}
+                            >
+                                Edit Post
+                            </button>
+
+                            <button
+                                className="menu-item"
+                                onClick={() => setMenuOpen(false)}
+                            >
+                                Delete Post
+                            </button>
+                        </div>
+                    )}
+                </div>
 
             </div>
 
@@ -86,13 +116,13 @@ function PostCard({ post }) {
 
                 <div className={`post-votes ${userVote === 1 ? 'upvoted' : userVote === -1 ? 'downvoted' : ''}`}>
                     <button className="vote-btn upvote-btn" onClick={handleUpvote}>
-                        <FiArrowUp />
+                        <UpArrow filled={userVote === 1} />
                     </button>
 
                     <span className="vote-count">{votes}</span>
 
                     <button className="vote-btn downvote-btn" onClick={handleDownvote}>
-                        <FiArrowDown />
+                        <DownArrow filled={userVote === -1} />
                     </button>
                 </div>
 

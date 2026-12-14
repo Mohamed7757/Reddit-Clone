@@ -33,7 +33,7 @@ function Sidebar(props) {
             <div className="sidebar-section">
                 <h3>YOUR COMMUNITIES</h3>
                 <a href="#">
-                    <span>Create a Community</span>
+                    <span>+ Create a Community</span>
                 </a>
             </div>
 
