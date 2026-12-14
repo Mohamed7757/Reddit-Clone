@@ -111,3 +111,80 @@
     font-weight: bold;
     text-decoration: none;
 }
+.form-error {
+    color: #ea0027;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.login-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.form-success {
+    color: #1a7f37;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.divider {
+    text-align: center;
+    color: #777;
+    font-size: 13px;
+    margin: 18px 0;
+}
+
+.google-btn,
+.google-account {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 25px;
+    background-color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.google-account {
+    justify-content: flex-start;
+    margin-bottom: 12px;
+    text-align: left;
+    font-weight: normal;
+    font-size: 13px;
+}
+
+.google-btn:hover,
+.google-account:hover {
+    background-color: #f6f7f8;
+}
+
+.google-g {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: #4285f4;
+    color: white;
+    font-weight: bold;
+}
+
+.dummy-inbox {
+    margin-bottom: 20px;
+    padding: 12px;
+    border-left: 4px solid #0079d3;
+    border-radius: 6px;
+    background-color: #e9f5fd;
+    font-size: 13px;
+}
+
+.dummy-inbox p {
+    margin-top: 6px;
+}
