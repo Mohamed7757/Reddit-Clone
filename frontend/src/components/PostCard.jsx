@@ -4,11 +4,22 @@ import { UpArrow, DownArrow } from './VoteArrows'
 import { FaRegCommentAlt } from 'react-icons/fa'
 import { FiMoreHorizontal } from 'react-icons/fi'
 import { useState } from 'react'
+import { getCurrentUser } from '../api'
 
 function PostCard({ post }) {
-    const [votes, setVotes] = useState(0)
-    const [userVote, setUserVote] = useState(0)   // 1 for upvote, -1 for downvote, 0 for no vote
+    const [votes, setVotes] = useState(post.score || 0)
     const [menuOpen, setMenuOpen] = useState(false)
+
+    // Get the logged-in user
+    const currentUser = getCurrentUser()
+    const currentUserId = String(currentUser?.id || currentUser?._id)
+
+    // Get this user's vote for this post
+    const [userVote, setUserVote] = useState(
+        post.votes?.find(
+            vote => String(vote.userId) === currentUserId
+        )?.value || 0
+    )
 
 
     async function handleVote(value) {
@@ -24,7 +35,7 @@ function PostCard({ post }) {
                     },
 
                     body: JSON.stringify({
-                        userId: 'user1',
+                        userId: currentUserId,
                         value: value
                     })
                 }
@@ -38,9 +49,7 @@ function PostCard({ post }) {
 
             setVotes(data.score);
 
-            setUserVote(currentVote =>
-                currentVote === value ? 0 : value
-            );
+            setUserVote(data.userVote)
 
         } catch (error) {
             console.error('Voting error:', error);
