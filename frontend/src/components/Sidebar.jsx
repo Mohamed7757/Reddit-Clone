@@ -2,13 +2,19 @@
 import { FaHome, FaFire, FaCompass } from 'react-icons/fa'
 import './Sidebar.css'
 
-function Sidebar() {
+function Sidebar(props) {
     return (
         <div className="sidebar">
 
             <div className="sidebar-section">
 
-                <a href="#">
+                <a
+                    href="#"
+                    onClick={(e) => {
+                        e.preventDefault()
+                        props.onHomeClick()
+                    }}
+                >
                     <FaHome />
                     <span>Home</span>
                 </a>
@@ -27,7 +33,7 @@ function Sidebar() {
             <div className="sidebar-section">
                 <h3>YOUR COMMUNITIES</h3>
                 <a href="#">
-                    <span>Create a Community</span>
+                    <span>+ Create a Community</span>
                 </a>
             </div>
 

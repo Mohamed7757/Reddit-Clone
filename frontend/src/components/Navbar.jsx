@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import './Navbar.css'
@@ -5,7 +6,6 @@ import redditIcon from '../assets/reddit-icon.png'
 import { getCurrentUser, logout } from '../api'
 
 function Navbar(props) {
-
     const navigate = useNavigate()
     const user = getCurrentUser()
     const [query, setQuery] = useState('')
@@ -44,14 +44,19 @@ function Navbar(props) {
             </form>
 
             <div className="navbar-buttons">
+                <button
+                    className="create-post-btn"
+                    onClick={props.onCreatePost}
+                >
+                    + Create Post
+                </button>
 
                 {user ? (
                     <>
-                        <button className="create-post-btn">
-                            + Create Post
-                        </button>
-
-                        <button className="nav-login-btn" onClick={() => navigate('/profile')}>
+                        <button
+                            className="nav-login-btn"
+                            onClick={() => navigate('/profile')}
+                        >
                             {user.username}
                         </button>
 
@@ -61,18 +66,22 @@ function Navbar(props) {
                     </>
                 ) : (
                     <>
-                        <button className="nav-login-btn" onClick={() => navigate('/login')}>
+                        <button
+                            className="nav-login-btn"
+                            onClick={() => navigate('/login')}
+                        >
                             Log In
                         </button>
 
-                        <button className="signup-btn" onClick={() => navigate('/register')}>
+                        <button
+                            className="signup-btn"
+                            onClick={() => navigate('/register')}
+                        >
                             Sign Up
                         </button>
                     </>
                 )}
-
             </div>
-
         </nav>
     )
 }

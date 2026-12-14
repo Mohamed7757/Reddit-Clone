@@ -15,8 +15,8 @@
 .post-header {
     display: flex;
     align-items: center;
+    flex-direction: row;
     gap: 8px;
-    margin-bottom: 12px;
 }
 
 .community-name {
@@ -41,6 +41,11 @@
     color: #555;
     line-height: 1.5;
     margin-bottom: 20px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    line-height: 1.6;
+    max-width: 100%;
 }
 
 .post-footer {
@@ -103,56 +108,139 @@
 .post-votes {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 6px;
     background-color: #f0f2f5;
-    padding: 8px 10px;
+    padding: 4px 8px;
     border-radius: 25px;
 }
 
 .vote-btn {
     border: none;
-    background: none;
-    font-size: 20px;
+    background: transparent;
+    padding: 6px;
     cursor: pointer;
-    color: #333;
     display: flex;
     align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #444;
+    /* arrow color via currentColor */
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.vote-btn svg {
+    width: 22px;
+    height: 22px;
 }
 
 .vote-count {
+    min-width: 16px;
+    text-align: center;
     font-size: 14px;
-    font-weight: light;
+    font-weight: bold;
     color: #333;
 }
 
+/* hover: soft tint + colored arrow, never a solid fill */
 .upvote-btn:hover {
+    background-color: rgba(255, 69, 0, 0.12);
     color: #ff4500;
 }
 
 .downvote-btn:hover {
+    background-color: rgba(113, 147, 255, 0.18);
     color: #7193ff;
 }
 
+/* active states: pill stays light, only arrow + count are colored */
+.post-votes.upvoted .upvote-btn,
+.post-votes.upvoted .vote-count {
+    color: #ff4500;
+}
+
+.post-votes.downvoted .downvote-btn,
+.post-votes.downvoted .vote-count {
+    color: #7193ff;
+}
+
+.community-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
 .join-btn {
-    border: 1px solid #0079d3;
-    background-color: white;
+    border: none;
+    background: transparent;
     color: #0079d3;
+    padding: 3px 10px;
     border-radius: 20px;
-    padding: 2px 6px;
-    margin-left: auto;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: bold;
     cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
 }
 
 .join-btn:hover {
-    background-color: #e5f1fa;
+    background-color: #d6e9f8;
+    color: #005a9e;
 }
 
-.post-votes.upvoted {
-    background-color: #ff4500;
+.post-menu-container {
+    position: relative;
+    margin-left: auto;
 }
 
-.post-votes.downvoted {
-    background-color: #7193ff;
+.post-menu {
+    position: absolute;
+    top: 45px;
+    right: 0;
+    width: 160px;
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 5px 0;
+    z-index: 100;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.post-menu .menu-item {
+    display: block;
+    width: 100%;
+    padding: 12px 15px;
+    border: none;
+    background-color: white;
+    color: #333;
+    text-align: left;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.post-menu .menu-item:hover {
+    background-color: #f0f2f5;
+}
+
+.post-menu-btn {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #555;
+    font-size: 22px;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.2s;
+}
+
+.post-menu-btn:hover {
+    background-color: #f0f2f5;
+}
+
+.post-menu-btn svg {
+    width: 22px;
+    height: 22px;
 }

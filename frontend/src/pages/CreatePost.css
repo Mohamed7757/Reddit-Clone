@@ -1,0 +1,90 @@
+.community-page {
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.community-header {
+    background-color: #ffffff;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border: 1px solid #e5e5e5;
+}
+
+.community-header h1 {
+    font-size: 26px;
+    margin-bottom: 10px;
+}
+
+.community-header p {
+    color: #666;
+    font-size: 14px;
+}
+
+
+
+.create-post-form {
+    background-color: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 25px;
+    margin-top: 20px;
+    max-width: 650px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.create-post-form h2 {
+    font-size: 22px;
+    color: #222;
+    margin: 0 0 20px;
+}
+
+.create-post-form input,
+.create-post-form textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px;
+    margin-bottom: 15px;
+    border: 1px solid #d6d6d6;
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    background-color: #f8f8f8;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.create-post-form input:focus,
+.create-post-form textarea:focus {
+    border-color: #ff4500;
+    background-color: #ffffff;
+}
+
+.create-post-form input {
+    height: 48px;
+}
+
+.create-post-form textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+
+.create-post-form button {
+    display: block;
+    margin-left: auto;
+    background-color: #ff4500;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    padding: 12px 25px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.create-post-form button:hover {
+    background-color: #e03d00;
+}
