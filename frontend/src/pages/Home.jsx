@@ -4,12 +4,14 @@ import Navbar from '../components/Navbar'
 import Sidebar from '../components/Sidebar'
 import PostCard from '../components/PostCard'
 import CreatePost from './CreatePost'
+import Profile from './Profile'
 import './Home.css'
 
 function Home() {
 
     const [sidebarOpen, setSidebarOpen] = useState(true)
     const [showCreatePost, setShowCreatePost] = useState(false)
+    const [showProfile, setShowProfile] = useState(false)
     const [posts, setPosts] = useState([])
 
     async function fetchPosts() {
@@ -35,7 +37,14 @@ function Home() {
         <div>
             <Navbar
                 toggleSidebar={() => setSidebarOpen(!sidebarOpen)}
-                onCreatePost={() => setShowCreatePost(true)}
+                onCreatePost={() => {
+                    setShowCreatePost(true)
+                    setShowProfile(false)
+                }}
+                onProfile={() => {
+                    setShowProfile(true)
+                    setShowCreatePost(false)
+                }}
             />
 
             <div className="dashboard">
@@ -43,12 +52,15 @@ function Home() {
                 <div className={`sidebar-wrapper ${sidebarOpen ? 'open' : 'closed'}`}>
                     <Sidebar onHomeClick={() => {
                         setShowCreatePost(false)
+                        setShowProfile(false)
                         fetchPosts()
                     }} />
                 </div>
 
                 <main className="main-content">
-                    {showCreatePost ? (
+                    {showProfile ? (
+                        <Profile />
+                    ) : showCreatePost ? (
                         <CreatePost />
                     ) : (
                         <>
@@ -57,7 +69,6 @@ function Home() {
                             ))}
                         </>
                     )}
-
                 </main>
 
             </div>

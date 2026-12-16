@@ -244,3 +244,62 @@
     width: 22px;
     height: 22px;
 }
+
+
+.edit-post-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 15px 0;
+}
+
+.edit-post-form input,
+.edit-post-form textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.edit-post-form input:focus,
+.edit-post-form textarea:focus {
+    border-color: #0079d3;
+}
+
+.edit-post-form textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.edit-post-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.edit-post-buttons button {
+    padding: 8px 18px;
+    border: none;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.edit-post-buttons button:first-child {
+    background-color: #e5e5e5;
+    color: #333;
+}
+
+.edit-post-buttons button:last-child {
+    background-color: #0079d3;
+    color: white;
+}
+
+.edit-post-buttons button:hover {
+    opacity: 0.85;
+}

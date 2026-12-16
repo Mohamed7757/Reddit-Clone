@@ -55,7 +55,7 @@ function Navbar(props) {
                     <>
                         <button
                             className="nav-login-btn"
-                            onClick={() => navigate('/profile')}
+                            onClick={props.onProfile}
                         >
                             {user.username}
                         </button>

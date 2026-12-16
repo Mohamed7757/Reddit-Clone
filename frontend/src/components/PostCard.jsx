@@ -9,10 +9,16 @@ import { getCurrentUser } from '../api'
 function PostCard({ post }) {
     const [votes, setVotes] = useState(post.score || 0)
     const [menuOpen, setMenuOpen] = useState(false)
+    const [isEditing, setIsEditing] = useState(false)
+    const [editTitle, setEditTitle] = useState(post.title)
+    const [editContent, setEditContent] = useState(post.content)
+    const [displayTitle, setDisplayTitle] = useState(post.title)
+    const [displayContent, setDisplayContent] = useState(post.content)
 
     // Get the logged-in user
     const currentUser = getCurrentUser()
     const currentUserId = String(currentUser?.id || currentUser?._id)
+    const isOwner = String(post.userId) === currentUserId
 
     // Get this user's vote for this post
     const [userVote, setUserVote] = useState(
@@ -23,38 +29,102 @@ function PostCard({ post }) {
 
 
     async function handleVote(value) {
-
         try {
+            const token = localStorage.getItem('token')
+
             const response = await fetch(
                 `http://localhost:5000/posts/${post.id}/vote`,
                 {
                     method: 'POST',
-
                     headers: {
-                        'Content-Type': 'application/json'
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${token}`
                     },
-
                     body: JSON.stringify({
-                        userId: currentUserId,
                         value: value
                     })
                 }
-            );
+            )
 
-            const data = await response.json();
+            const data = await response.json()
 
             if (!response.ok) {
-                throw new Error(data.message);
+                throw new Error(data.message)
             }
 
-            setVotes(data.score);
-
+            setVotes(data.score)
             setUserVote(data.userVote)
 
         } catch (error) {
-            console.error('Voting error:', error);
+            console.error('Voting error:', error)
         }
     }
+
+    async function handleEdit() {
+        try {
+            const token = localStorage.getItem('token')
+
+            const response = await fetch(
+                `http://localhost:5000/posts/${post.id}`,
+                {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        title: editTitle,
+                        content: editContent
+                    })
+                }
+            )
+
+            const data = await response.json()
+
+            if (!response.ok) {
+                throw new Error(data.message)
+            }
+
+            setDisplayTitle(data.post.title)
+            setDisplayContent(data.post.content)
+
+            setEditTitle(data.post.title)
+            setEditContent(data.post.content)
+
+            setIsEditing(false)
+
+        } catch (error) {
+            console.error('Edit post error:', error)
+        }
+    }
+
+    async function handleDelete() {
+        try {
+            const token = localStorage.getItem('token')
+
+            const response = await fetch(
+                `http://localhost:5000/posts/${post.id}`,
+                {
+                    method: 'DELETE',
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            )
+
+            const data = await response.json()
+
+            if (!response.ok) {
+                throw new Error(data.message)
+            }
+
+            window.location.reload()
+
+        } catch (error) {
+            console.error('Delete post error:', error)
+        }
+    }
+
 
     function handleUpvote() {
         handleVote(1);
@@ -84,42 +154,78 @@ function PostCard({ post }) {
                     </div>
                 </div>
 
-                <div className="post-menu-container">
-                    <button
-                        className="post-menu-btn"
-                        onClick={() => setMenuOpen(!menuOpen)}
-                    >
-                        <FiMoreHorizontal />
-                    </button>
+                {isOwner && (
+                    <div className="post-menu-container">
+                        <button
+                            className="post-menu-btn"
+                            onClick={() => setMenuOpen(!menuOpen)}
+                        >
+                            <FiMoreHorizontal />
+                        </button>
 
-                    {menuOpen && (
-                        <div className="post-menu">
-                            <button
-                                className="menu-item"
-                                onClick={() => setMenuOpen(false)}
-                            >
-                                Edit Post
-                            </button>
+                        {menuOpen && (
+                            <div className="post-menu">
+                                <button
+                                    className="menu-item"
+                                    onClick={() => {
+                                        setIsEditing(true)
+                                        setMenuOpen(false)
+                                    }}
+                                >
+                                    Edit Post
+                                </button>
 
-                            <button
-                                className="menu-item"
-                                onClick={() => setMenuOpen(false)}
-                            >
-                                Delete Post
-                            </button>
-                        </div>
-                    )}
-                </div>
+                                <button
+                                    className="menu-item"
+                                    onClick={handleDelete}
+                                >
+                                    Delete Post
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                )}
 
             </div>
 
-            <h3 className="post-title">
-                {post.title}
-            </h3>
+            {isEditing ? (
+                <div className="edit-post-form">
 
-            <p className="post-content">
-                {post.content}
-            </p>
+                    <input
+                        type="text"
+                        value={editTitle}
+                        onChange={(e) => setEditTitle(e.target.value)}
+                        placeholder="Post title"
+                    />
+
+                    <textarea
+                        value={editContent}
+                        onChange={(e) => setEditContent(e.target.value)}
+                        placeholder="Post content"
+                    />
+
+                    <div className="edit-post-buttons">
+                        <button onClick={() => setIsEditing(false)}>
+                            Cancel
+                        </button>
+
+                        <button onClick={handleEdit}>
+                            Save
+                        </button>
+                    </div>
+
+                </div>
+            ) : (
+                <>
+                    <h3 className="post-title">
+                        {displayTitle}
+                    </h3>
+
+                    <p className="post-content">
+                        {displayContent}
+                    </p>
+                </>
+            )}
 
             <div className="post-footer">
 

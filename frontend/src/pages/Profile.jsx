@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router'
-import Navbar from '../components/Navbar'
 import './Users.css'
 import { getCurrentUser, getUserById, updateUser } from '../api'
 
@@ -57,7 +56,6 @@ function Profile() {
 
     return (
         <div>
-            <Navbar />
 
             <main className="page-content">
 

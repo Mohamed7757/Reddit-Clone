@@ -15,13 +15,13 @@ function CreatePost() {
             const response = await fetch('http://localhost:5000/posts', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
                 },
                 body: JSON.stringify({
                     communityId: 'community1',
                     title: title,
                     content: content,
-                    userId: 'user1'
                 })
             });
 
