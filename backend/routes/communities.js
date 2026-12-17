@@ -105,7 +105,30 @@ router.get(
         res.json({ communities, page, totalPages: Math.ceil(total / limit) })
     })
 )
+// ---------- Get one community by its _id (used by post cards) ----------
+router.get(
+    '/by-id/:id',
+    optionalAuth,
+    wrap(async (req, res) => {
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(404).json({ message: 'Community not found' })
+        }
+        const community = await Community.findById(req.params.id)
+        if (!community) return res.status(404).json({ message: 'Community not found' })
 
+        const userId = getUserId(req)
+        let isMember = false
+        if (userId) {
+            isMember = !!(await Membership.exists({ user: userId, community: community._id }))
+        }
+
+        res.json({
+            ...community.toObject(),
+            isMember,
+            isModerator: !!userId && userId === String(community.creator)
+        })
+    })
+)
 // ---------- Get one community ----------
 router.get(
     '/:name',
@@ -178,6 +201,15 @@ router.delete(
         res.json({ left: true, memberCount: updated.memberCount })
     })
 )
+// posts may store the community as its _id or as its name, so accept both
+const communityKeys = (community) => [String(community._id), community.name]
+// ---------- helpers for moderation ----------
+const commentLink = (Comment, post) => {
+    if (Comment.schema.path('postId')) return { postId: String(post._id) }
+    if (Comment.schema.path('post')) return { post: post._id }
+    return null
+}
+const postIdOf = (comment) => String(comment.postId || comment.post || '')
 
 // ---------- Moderator: remove a post ----------
 router.delete(
@@ -192,11 +224,17 @@ router.delete(
         }
 
         // the post must belong to THIS community
-        const post = await Post.findOne({ _id: req.params.postId, community: req.community._id })
+               const post = await Post.findOne({
+            _id: req.params.postId,
+            communityId: { $in: communityKeys(req.community) }
+        })
         if (!post) return res.status(404).json({ message: 'Post not found in this community' })
 
+        // delete its comments too (only if the Comment model exists)
         const Comment = loadModel('Comment')
-        if (Comment) await Comment.deleteMany({ post: post._id })
+        const link = Comment && commentLink(Comment, post)
+        if (link) await Comment.deleteMany(link)
+
         await post.deleteOne()
         res.json({ removed: true })
     })
@@ -219,7 +257,10 @@ router.delete(
         if (!comment) return res.status(404).json({ message: 'Comment not found' })
 
         // the comment's post must belong to THIS community
-        const post = await Post.findOne({ _id: comment.post, community: req.community._id })
+        const postId = postIdOf(comment)
+        const post = mongoose.isValidObjectId(postId)
+            ? await Post.findOne({ _id: postId, communityId: { $in: communityKeys(req.community) } })
+            : null
         if (!post) return res.status(403).json({ message: 'This comment is not in your community' })
 
         await comment.deleteOne()
