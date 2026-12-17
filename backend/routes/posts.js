@@ -1,10 +1,15 @@
+
 const express = require('express')
 const Post = require('../models/Post')
 const { requireAuth } = require('../middleware/auth')
+const Comment = require('../models/Comment')
 
 const router = express.Router()
 
+// ==========================================
 // Voting
+// ==========================================
+
 router.post('/posts/:postId/vote', requireAuth, async (req, res, next) => {
     try {
         const postId = req.params.postId
@@ -58,7 +63,11 @@ router.post('/posts/:postId/vote', requireAuth, async (req, res, next) => {
     }
 })
 
-// Create a post
+
+// ==========================================
+// Create a Post
+// ==========================================
+
 router.post('/posts', requireAuth, async (req, res, next) => {
     try {
         const { communityId, title, content } = req.body
@@ -86,7 +95,88 @@ router.post('/posts', requireAuth, async (req, res, next) => {
     }
 })
 
-// Edit a post
+
+// ==========================================
+// Home Feed - Sorting and Pagination
+// ==========================================
+
+router.get('/posts', async (req, res, next) => {
+    try {
+        const sort = req.query.sort || 'new'
+
+        const page = Math.max(1, parseInt(req.query.page) || 1)
+        const limit = Math.min(50, Math.max(1, parseInt(req.query.limit) || 10))
+        const skip = (page - 1) * limit
+
+        if (sort !== 'new' && sort !== 'top') {
+            return res.status(400).json({
+                message: 'Invalid sort option. Use new or top'
+            })
+        }
+
+        let posts
+        let totalPosts
+
+        if (sort === 'new') {
+            totalPosts = await Post.countDocuments()
+
+            posts = await Post.find()
+                .sort({ createdAt: -1 })
+                .skip(skip)
+                .limit(limit)
+
+        } else {
+            const result = await Post.aggregate([
+                {
+                    $addFields: {
+                        score: { $sum: '$votes.value' }
+                    }
+                },
+                {
+                    $sort: {
+                        score: -1,
+                        createdAt: -1
+                    }
+                },
+                {
+                    $facet: {
+                        posts: [
+                            { $skip: skip },
+                            { $limit: limit }
+                        ],
+                        metadata: [
+                            { $count: 'totalPosts' }
+                        ]
+                    }
+                }
+            ])
+
+            posts = result[0].posts
+            totalPosts = result[0].metadata[0]?.totalPosts || 0
+        }
+
+        res.json({
+            posts,
+            pagination: {
+                currentPage: page,
+                totalPages: Math.ceil(totalPosts / limit),
+                totalPosts,
+                limit,
+                hasNextPage: page * limit < totalPosts,
+                hasPreviousPage: page > 1
+            }
+        })
+
+    } catch (error) {
+        next(error)
+    }
+})
+
+
+// ==========================================
+// Edit a Post
+// ==========================================
+
 router.put('/posts/:postId', requireAuth, async (req, res, next) => {
     try {
         const post = await Post.findById(req.params.postId)
@@ -97,7 +187,6 @@ router.put('/posts/:postId', requireAuth, async (req, res, next) => {
             })
         }
 
-        // Check if the logged-in user owns this post
         if (String(post.userId) !== String(req.userId)) {
             return res.status(403).json({
                 message: 'You can only edit your own posts'
@@ -127,10 +216,16 @@ router.put('/posts/:postId', requireAuth, async (req, res, next) => {
     }
 })
 
-// Delete a post
+
+// ==========================================
+// Delete a Post and its Comments
+// ==========================================
+
 router.delete('/posts/:postId', requireAuth, async (req, res, next) => {
     try {
-        const post = await Post.findById(req.params.postId)
+        const postId = req.params.postId
+
+        const post = await Post.findById(postId)
 
         if (!post) {
             return res.status(404).json({
@@ -144,10 +239,15 @@ router.delete('/posts/:postId', requireAuth, async (req, res, next) => {
             })
         }
 
-        await Post.findByIdAndDelete(req.params.postId)
+        // Delete all comments and replies belonging to this post
+        await Comment.deleteMany({
+            postId: postId
+        })
+
+        await post.deleteOne()
 
         res.json({
-            message: 'Post deleted successfully'
+            message: 'Post and its comments deleted successfully'
         })
 
     } catch (error) {
@@ -155,20 +255,308 @@ router.delete('/posts/:postId', requireAuth, async (req, res, next) => {
     }
 })
 
-// Get posts of a community
+
+// ==========================================
+// Community Posts - Sorting and Pagination
+// ==========================================
+
 router.get('/communities/:communityId/posts', async (req, res, next) => {
     try {
         const communityId = req.params.communityId
 
-        const communityPosts = await Post.find({
-            communityId: communityId
-        }).sort({ createdAt: -1 })
+        const sort = req.query.sort || 'new'
 
-        res.json(communityPosts)
+        const page = Math.max(1, parseInt(req.query.page) || 1)
+        const limit = Math.min(50, Math.max(1, parseInt(req.query.limit) || 10))
+        const skip = (page - 1) * limit
+
+        if (sort !== 'new' && sort !== 'top') {
+            return res.status(400).json({
+                message: 'Invalid sort option. Use new or top'
+            })
+        }
+
+        let posts
+        let totalPosts
+
+        if (sort === 'new') {
+            totalPosts = await Post.countDocuments({
+                communityId: communityId
+            })
+
+            posts = await Post.find({
+                communityId: communityId
+            })
+                .sort({ createdAt: -1 })
+                .skip(skip)
+                .limit(limit)
+
+        } else {
+            const result = await Post.aggregate([
+                {
+                    $match: {
+                        communityId: communityId
+                    }
+                },
+                {
+                    $addFields: {
+                        score: { $sum: '$votes.value' }
+                    }
+                },
+                {
+                    $sort: {
+                        score: -1,
+                        createdAt: -1
+                    }
+                },
+                {
+                    $facet: {
+                        posts: [
+                            { $skip: skip },
+                            { $limit: limit }
+                        ],
+                        metadata: [
+                            { $count: 'totalPosts' }
+                        ]
+                    }
+                }
+            ])
+
+            posts = result[0].posts
+            totalPosts = result[0].metadata[0]?.totalPosts || 0
+        }
+
+        res.json({
+            posts,
+            pagination: {
+                currentPage: page,
+                totalPages: Math.ceil(totalPosts / limit),
+                totalPosts,
+                limit,
+                hasNextPage: page * limit < totalPosts,
+                hasPreviousPage: page > 1
+            }
+        })
 
     } catch (error) {
         next(error)
     }
 })
+
+
+// ==========================================
+// Get Comments of a Post
+// ==========================================
+
+router.get('/posts/:postId/comments', async (req, res, next) => {
+    try {
+        const postId = req.params.postId
+
+        const post = await Post.findById(postId)
+
+        if (!post) {
+            return res.status(404).json({
+                message: 'Post not found'
+            })
+        }
+
+        const comments = await Comment.find({
+            postId: postId
+        }).sort({ createdAt: 1 })
+
+        res.json(comments)
+
+    } catch (error) {
+        next(error)
+    }
+})
+
+
+// ==========================================
+// Create a Comment
+// ==========================================
+
+router.post('/posts/:postId/comments', requireAuth, async (req, res, next) => {
+    try {
+        const postId = req.params.postId
+        const { content } = req.body
+
+        if (typeof content !== 'string' || !content.trim()) {
+            return res.status(400).json({
+                message: 'Comment content is required'
+            })
+        }
+
+        const post = await Post.findById(postId)
+
+        if (!post) {
+            return res.status(404).json({
+                message: 'Post not found'
+            })
+        }
+
+        const comment = await Comment.create({
+            postId: postId,
+            userId: req.userId,
+            parentCommentId: null,
+            content: content.trim()
+        })
+
+        res.status(201).json({
+            message: 'Comment created successfully',
+            comment
+        })
+
+    } catch (error) {
+        next(error)
+    }
+})
+
+
+// ==========================================
+// Reply to a Comment
+// ==========================================
+
+router.post('/posts/:postId/comments/:commentId/replies', requireAuth, async (req, res, next) => {
+    try {
+        const { postId, commentId } = req.params
+        const { content } = req.body
+
+        if (typeof content !== 'string' || !content.trim()) {
+            return res.status(400).json({
+                message: 'Reply content is required'
+            })
+        }
+
+        const post = await Post.findById(postId)
+
+        if (!post) {
+            return res.status(404).json({
+                message: 'Post not found'
+            })
+        }
+
+        const parentComment = await Comment.findOne({
+            _id: commentId,
+            postId: postId
+        })
+
+        if (!parentComment) {
+            return res.status(404).json({
+                message: 'Parent comment not found'
+            })
+        }
+
+        const reply = await Comment.create({
+            postId,
+            userId: req.userId,
+            parentCommentId: commentId,
+            content: content.trim()
+        })
+
+        res.status(201).json({
+            message: 'Reply created successfully',
+            reply
+        })
+
+    } catch (error) {
+        next(error)
+    }
+})
+
+
+// ==========================================
+// Edit a Comment
+// ==========================================
+
+router.put('/comments/:commentId', requireAuth, async (req, res, next) => {
+    try {
+        const { commentId } = req.params
+        const { content } = req.body
+
+        if (typeof content !== 'string' || !content.trim()) {
+            return res.status(400).json({
+                message: 'Comment content is required'
+            })
+        }
+
+        const comment = await Comment.findById(commentId)
+
+        if (!comment) {
+            return res.status(404).json({
+                message: 'Comment not found'
+            })
+        }
+
+        if (comment.isDeleted) {
+            return res.status(400).json({
+                message: 'Cannot edit a deleted comment'
+            })
+        }
+
+        if (String(comment.userId) !== String(req.userId)) {
+            return res.status(403).json({
+                message: 'You can only edit your own comments'
+            })
+        }
+
+        comment.content = content.trim()
+
+        await comment.save()
+
+        res.json({
+            message: 'Comment updated successfully',
+            comment
+        })
+
+    } catch (error) {
+        next(error)
+    }
+})
+
+
+// ==========================================
+// Delete a Comment (Soft Delete)
+// ==========================================
+
+router.delete('/comments/:commentId', requireAuth, async (req, res, next) => {
+    try {
+        const { commentId } = req.params
+
+        const comment = await Comment.findById(commentId)
+
+        if (!comment) {
+            return res.status(404).json({
+                message: 'Comment not found'
+            })
+        }
+
+        if (String(comment.userId) !== String(req.userId)) {
+            return res.status(403).json({
+                message: 'You can only delete your own comments'
+            })
+        }
+
+        if (comment.isDeleted) {
+            return res.json({
+                message: 'Comment already deleted'
+            })
+        }
+
+        // Keep replies but hide the deleted comment content
+        comment.content = ''
+        comment.isDeleted = true
+
+        await comment.save()
+
+        res.json({
+            message: 'Comment deleted successfully'
+        })
+
+    } catch (error) {
+        next(error)
+    }
+})
+
 
 module.exports = router

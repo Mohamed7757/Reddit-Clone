@@ -57,14 +57,32 @@ export function removeCommentAsModerator(name, commentId) {
 }
 
 // posts are served by Member 3's route, which lives outside /api
-export async function getCommunityPosts(communityId) {
-    const response = await fetch(`http://localhost:5000/communities/${communityId}/posts`)
+
+export async function getCommunityPosts(
+    communityId,
+    sort = 'new',
+    page = 1,
+    limit = 10
+) {
+    const params = new URLSearchParams({
+        sort,
+        page,
+        limit
+    })
+
+    const response = await fetch(
+        `http://localhost:5000/communities/${communityId}/posts?${params}`
+    )
+
     const data = await response.json()
+
     if (!response.ok) {
         throw new Error(data.message || 'Could not load posts')
     }
+
     return data
 }
+
 export function getMyCommunities() {
     return request('GET', '/communities/mine')
 }

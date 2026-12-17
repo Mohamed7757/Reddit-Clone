@@ -1,0 +1,128 @@
+
+.comments-section {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #ddd;
+}
+
+.comments-section h3 {
+    font-size: 18px;
+    color: #222;
+    margin-bottom: 15px;
+}
+
+.new-comment-form,
+.reply-form,
+.comment-edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.new-comment-form textarea,
+.reply-form textarea,
+.comment-edit-form textarea {
+    width: 100%;
+    min-height: 75px;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.new-comment-form textarea:focus,
+.reply-form textarea:focus,
+.comment-edit-form textarea:focus {
+    outline: none;
+    border-color: #0079d3;
+}
+
+.new-comment-form button,
+.reply-form button,
+.comment-edit-form button {
+    align-self: flex-start;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 20px;
+    background-color: #0079d3;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.new-comment-form button:hover,
+.reply-form button:hover,
+.comment-edit-form button:hover {
+    background-color: #005a9e;
+}
+
+.comment-item {
+    margin-top: 15px;
+}
+
+.comment-body {
+    padding: 10px 0;
+}
+
+.comment-content {
+    color: #333;
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin: 0 0 8px;
+}
+
+.deleted-comment {
+    color: #888;
+    font-size: 13px;
+    font-style: italic;
+    margin: 0 0 8px;
+}
+
+.comment-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.comment-actions button {
+    border: none;
+    background: transparent;
+    color: #0079d3;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 3px 0;
+}
+
+.comment-actions button:hover {
+    text-decoration: underline;
+}
+
+.comment-replies {
+    margin-left: 20px;
+    padding-left: 15px;
+    border-left: 2px solid #ddd;
+}
+
+.reply-form {
+    margin-top: 12px;
+}
+
+.no-comments {
+    color: #777;
+    font-size: 14px;
+    padding: 10px 0;
+}
+.comment-error {
+    color: #d93025;
+    background-color: #fdecea;
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin: 8px 0;
+    font-size: 14px;
+}
