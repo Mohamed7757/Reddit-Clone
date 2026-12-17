@@ -31,16 +31,6 @@ function Sidebar(props) {
                     <FaHome />
                     <span>Home</span>
                 </a>
-
-                <a href="#">
-                    <FaFire />
-                    <span>Popular</span>
-                </a>
-
-                <a href="#">
-                    <FaCompass />
-                    <span>Explore</span>
-                </a>
             </div>
 
             <div className="sidebar-section">

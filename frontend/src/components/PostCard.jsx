@@ -13,7 +13,7 @@ import {
 } from '../communityApi'
 import { getCurrentUser } from '../api'
 
-function PostCard({ post }) {
+function PostCard({ post, communityName, isModerator }) {
     const navigate = useNavigate()
 
     const postId = post._id || post.id
@@ -363,13 +363,12 @@ function PostCard({ post }) {
             <div className="post-footer">
 
                 <div
-                    className={`post-votes ${
-                        userVote === 1
-                            ? 'upvoted'
-                            : userVote === -1
-                                ? 'downvoted'
-                                : ''
-                    }`}
+                    className={`post-votes ${userVote === 1
+                        ? 'upvoted'
+                        : userVote === -1
+                            ? 'downvoted'
+                            : ''
+                        }`}
                 >
 
                     <button
@@ -405,7 +404,11 @@ function PostCard({ post }) {
             </div>
 
             {commentsOpen && (
-                <Comments postId={postId} />
+                <Comments
+                    postId={postId}
+                    communityName={communityName}
+                    isModerator={isModerator}
+                />
             )}
 
         </div>

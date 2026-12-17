@@ -11,7 +11,9 @@ function CommentItem({
     replies,
     currentUserId,
     postId,
-    onRefresh
+    onRefresh,
+    communityName,
+    isModerator
 }) {
     const navigate = useNavigate()
 
@@ -171,19 +173,19 @@ function CommentItem({
                     )}
 
                     {isOwner && !comment.isDeleted && (
-                        <>
-                            <button onClick={() => {
-                                setEditContent(comment.content)
-                                setEditing(true)
-                                setError('')
-                            }}>
-                                Edit
-                            </button>
+                        <button onClick={() => {
+                            setEditContent(comment.content)
+                            setEditing(true)
+                            setError('')
+                        }}>
+                            Edit
+                        </button>
+                    )}
 
-                            <button onClick={handleDelete}>
-                                Delete
-                            </button>
-                        </>
+                    {(isOwner || isModerator) && !comment.isDeleted && (
+                        <button onClick={handleDelete}>
+                            Delete
+                        </button>
                     )}
 
                 </div>
@@ -222,6 +224,8 @@ function CommentItem({
                             currentUserId={currentUserId}
                             postId={postId}
                             onRefresh={onRefresh}
+                            communityName={communityName}
+                            isModerator={isModerator}
                         />
                     ))}
                 </div>
@@ -231,8 +235,9 @@ function CommentItem({
     )
 }
 
-function Comments({ postId }) {
+function Comments({ postId, communityName, isModerator }) {
     const navigate = useNavigate()
+
 
     const currentUser = getCurrentUser()
     const currentUserId = currentUser
@@ -398,6 +403,8 @@ function Comments({ postId }) {
                             currentUserId={currentUserId}
                             postId={postId}
                             onRefresh={fetchComments}
+                            communityName={communityName}
+                            isModerator={isModerator}
                         />
                     ))
                 )}

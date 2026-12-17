@@ -133,7 +133,7 @@ function CommunityPage() {
                             onClick={handleJoinLeave}
                             disabled={busy}
                         >
-                            {community.isMember ? 'Joined' : 'Join'}
+                            {community.isMember ? 'Leave' : 'Join'}
                         </button>
                     )}
                 </div>
@@ -204,7 +204,11 @@ function CommunityPage() {
                                             key={postId}
                                             className="community-post-wrap"
                                         >
-                                            <PostCard post={post} />
+                                            <PostCard
+                                                post={post}
+                                                communityName={community.name}
+                                                isModerator={community.isModerator}
+                                            />
 
                                             {community.isModerator && (
                                                 <button
