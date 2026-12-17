@@ -1,9 +1,10 @@
-
 import './PostCard.css'
 import { UpArrow, DownArrow } from './VoteArrows'
 import { FaRegCommentAlt } from 'react-icons/fa'
 import { FiMoreHorizontal } from 'react-icons/fi'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router'
+import { getCommunityById, joinCommunity, leaveCommunity } from '../communityApi'
 import { getCurrentUser } from '../api'
 
 function PostCard({ post }) {
@@ -19,6 +20,32 @@ function PostCard({ post }) {
     const currentUser = getCurrentUser()
     const currentUserId = String(currentUser?.id || currentUser?._id)
     const isOwner = String(post.userId) === currentUserId
+
+    const navigate = useNavigate()
+    const [community, setCommunity] = useState(null)
+
+    useEffect(() => {
+        getCommunityById(post.communityId)
+            .then(setCommunity)
+            .catch(() => setCommunity(null))
+    }, [post.communityId])
+
+    async function handleJoinLeave() {
+        if (!currentUser) {
+            navigate('/login')
+            return
+        }
+        try {
+            if (community.isMember) {
+                await leaveCommunity(community.name)
+            } else {
+                await joinCommunity(community.name)
+            }
+            setCommunity(await getCommunityById(post.communityId))
+        } catch (error) {
+            console.error('Join error:', error)
+        }
+    }
 
     // Get this user's vote for this post
     const [userVote, setUserVote] = useState(
@@ -143,14 +170,30 @@ function PostCard({ post }) {
             <div className="post-header">
 
                 <div className="community-icon">
-                    P
+                    {community ? community.name[0].toUpperCase() : 'P'}
                 </div>
 
                 <div className="post-info">
                     <div className="community-row">
-                        <span className="community-name">r/programming</span>
-                        <button className="join-btn">Join</button>
+                        <span
+                            className="community-name"
+                            style={{ cursor: community ? 'pointer' : 'default' }}
+                            onClick={() => community && navigate(`/r/${community.name}`)}
+                        >
+                            r/{community ? community.name : 'unknown'}
+                        </span>
 
+                        {community && (
+                            community.isModerator ? (
+                                <span style={{ color: '#1a7f37', fontWeight: 700, fontSize: '13px' }}>
+                                    Moderator
+                                </span>
+                            ) : (
+                                <button className="join-btn" onClick={handleJoinLeave}>
+                                    {community.isMember ? 'Joined' : 'Join'}
+                                </button>
+                            )
+                        )}
                     </div>
                 </div>
 
