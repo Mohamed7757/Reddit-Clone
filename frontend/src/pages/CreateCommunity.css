@@ -1,0 +1,88 @@
+.create-community-card {
+    background: #fff;
+    color: #1c1c1c;
+    border: 1px solid #ccc;
+    border-radius: 12px;
+    padding: 24px;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.create-community-card h2 {
+    margin: 0 0 8px;
+}
+
+.create-community-card label {
+    font-weight: 700;
+    margin-top: 8px;
+}
+
+.create-community-card small {
+    color: #777;
+}
+
+.create-community-name {
+    display: flex;
+    align-items: center;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 0 12px;
+}
+
+.create-community-name input {
+    flex: 1;
+    border: none;
+    outline: none;
+    padding: 12px 6px;
+    font-size: 16px;
+}
+
+.create-community-card textarea {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 16px;
+    font-family: inherit;
+    resize: vertical;
+}
+
+.create-community-error {
+    background: #fdecea;
+    color: #b3261e;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin: 4px 0 0;
+}
+
+.create-community-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.cc-cancel {
+    background: transparent;
+    border: 1px solid #0045ac;
+    color: #0045ac;
+    border-radius: 999px;
+    padding: 8px 20px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.cc-submit {
+    background: #0045ac;
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 8px 20px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.cc-submit:disabled {
+    opacity: 0.6;
+}

@@ -65,3 +65,6 @@ export async function getCommunityPosts(communityId) {
     }
     return data
 }
+export function getMyCommunities() {
+    return request('GET', '/communities/mine')
+}
