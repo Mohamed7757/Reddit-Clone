@@ -7,6 +7,7 @@ import GoogleSignIn from './pages/GoogleSignIn'
 import Profile from './pages/Profile'
 import SearchUsers from './pages/SearchUsers'
 import CommunityPage from './pages/CommunityPage'
+import CreateCommunity from './pages/CreateCommunity'
 
 
 function App() {
@@ -21,6 +22,7 @@ function App() {
             <Route path="/profile/:id" element={<Profile />} />
             <Route path="/search" element={<SearchUsers />} />
             <Route path="/r/:name" element={<CommunityPage />} />
+            <Route path="/create-community" element={<CreateCommunity />} />
         </Routes>
     )
 }
