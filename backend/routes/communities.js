@@ -268,6 +268,43 @@ router.post(
 )
 
 // ==========================================
+// Get Community by Name
+// ==========================================
+
+router.get(
+    '/:name',
+    optionalAuth,
+    wrap(async (req, res) => {
+        const community = await findCommunity(req.params.name)
+
+        if (!community) {
+            return res.status(404).json({
+                message: 'Community not found'
+            })
+        }
+
+        const userId = getUserId(req)
+
+        let isMember = false
+
+        if (userId) {
+            isMember = !!(await Membership.exists({
+                user: userId,
+                community: community._id
+            }))
+        }
+
+        res.json({
+            ...community.toObject(),
+            isMember,
+            isModerator:
+                !!userId && userId === String(community.creator)
+        })
+    })
+)
+
+
+// ==========================================
 // Leave a Community
 // ==========================================
 
