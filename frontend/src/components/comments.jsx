@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router'
 import { getCurrentUser } from '../api'
-import './Comments.css'
+import './comments.css'
 
 const API_URL = 'http://localhost:5000'
 
@@ -103,10 +103,19 @@ function CommentItem({
         try {
             setError('')
 
-            await sendRequest(
-                `/comments/${comment._id}`,
-                'DELETE'
-            )
+                        if (!isOwner && isModerator) {
+                // a moderator removing someone else's comment
+                await sendRequest(
+                    `/api/communities/${communityName}/comments/${comment._id}`,
+                    'DELETE'
+                )
+            } else {
+                // the author deleting their own comment
+                await sendRequest(
+                    `/comments/${comment._id}`,
+                    'DELETE'
+                )
+            }
 
             await onRefresh()
         } catch (error) {
