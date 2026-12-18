@@ -5,7 +5,7 @@ import { FaRegCommentAlt } from 'react-icons/fa'
 import { FiMoreHorizontal } from 'react-icons/fi'
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router'
-import Comments from './Comments'
+import Comments from './comments'
 import {
     getCommunityById,
     joinCommunity,
@@ -406,8 +406,8 @@ function PostCard({ post, communityName, isModerator }) {
             {commentsOpen && (
                 <Comments
                     postId={postId}
-                    communityName={communityName}
-                    isModerator={isModerator}
+                    communityName={community ? community.name : communityName}
+                    isModerator={community ? !!community.isModerator : !!isModerator}
                 />
             )}
 
