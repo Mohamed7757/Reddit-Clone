@@ -23,6 +23,11 @@ app.use((req, res) => {
 })
 
 app.use((error, req, res, next) => {
+    if (error.code === 11000) {
+        const field = Object.keys(error.keyPattern || {})[0] || ''
+        const labels = { email: 'Email is already registered', usernameLower: 'Username is already taken', name: 'Community name already taken' }
+        return res.status(409).json({ message: labels[field] || 'This already exists' })
+    }
     const status = error.status || 500
     res.status(status).json({
         message: status === 500 ? 'Server error' : error.message,
