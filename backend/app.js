@@ -1,5 +1,6 @@
 const express = require('express')
 const cors = require('cors')
+const path = require('path')
 
 const app = express()
 
@@ -9,6 +10,13 @@ app.use('/api/communities', require('./routes/communities'))
 app.use('/api/auth', require('./routes/auth'))
 app.use('/api/users', require('./routes/users'))
 app.use('/', require('./routes/posts'))
+
+const dist = path.join(__dirname, '..', 'frontend', 'dist')
+app.use(express.static(dist))
+app.get(/^\/(?!api\/).*/, (req, res, next) => {
+    if (!req.accepts('html')) return next()
+    res.sendFile(path.join(dist, 'index.html'), (error) => error && next())
+})
 
 app.use((req, res) => {
     res.status(404).json({ message: 'Route not found' })

@@ -1,3 +1,4 @@
+import { API_BASE } from '../config'
 
 import './PostCard.css'
 import { UpArrow, DownArrow } from './VoteArrows'
@@ -116,7 +117,7 @@ function PostCard({ post, communityName, isModerator }) {
             const token = localStorage.getItem('token')
 
             const response = await fetch(
-                `http://localhost:5000/posts/${postId}/vote`,
+                `${API_BASE}/posts/${postId}/vote`,
                 {
                     method: 'POST',
                     headers: {
@@ -145,7 +146,7 @@ function PostCard({ post, communityName, isModerator }) {
             const token = localStorage.getItem('token')
 
             const response = await fetch(
-                `http://localhost:5000/posts/${postId}`,
+                `${API_BASE}/posts/${postId}`,
                 {
                     method: 'PUT',
                     headers: {
@@ -188,7 +189,7 @@ function PostCard({ post, communityName, isModerator }) {
             const token = localStorage.getItem('token')
 
             const response = await fetch(
-                `http://localhost:5000/posts/${postId}`,
+                `${API_BASE}/posts/${postId}`,
                 {
                     method: 'DELETE',
                     headers: {

@@ -1,3 +1,4 @@
+import { API_BASE } from './config'
 export const GOOGLE_ACCOUNTS = [
     { name: 'Alex Demo', email: 'alex.demo@gmail.com' },
     { name: 'Nour Sample', email: 'nour.sample@gmail.com' },
@@ -6,7 +7,7 @@ export const GOOGLE_ACCOUNTS = [
 
 export const USE_MOCK = false
 export const GOOGLE_CLIENT_ID = '730757987273-ilhugl7ls2kn01dki5abu0enn7n4kfi4.apps.googleusercontent.com'
-const API_URL = 'http://localhost:5000/api'
+const API_URL = API_BASE + '/api'
 
 async function request(method, path, body) {
     const headers = { 'Content-Type': 'application/json' }

@@ -1,3 +1,4 @@
+import { API_BASE } from '../config'
 
 import { useState, useEffect } from 'react'
 import Navbar from '../components/Navbar'
@@ -21,7 +22,7 @@ function Home() {
     async function fetchPosts(sortOption = sort, pageNumber = page) {
         try {
             const response = await fetch(
-                `http://localhost:5000/posts?sort=${sortOption}&page=${pageNumber}&limit=10`
+                `${API_BASE}/posts?sort=${sortOption}&page=${pageNumber}&limit=10`
             )
 
             if (!response.ok) {
