@@ -111,3 +111,45 @@
     opacity: 0.6;
     cursor: default;
 }
+
+.cc-key-box {
+    background: #f6f7f8;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cc-key-box p {
+    margin: 0;
+}
+
+.cc-key-box a {
+    color: #0045ac;
+    font-weight: 700;
+}
+
+.cc-key-row {
+    display: flex;
+    gap: 8px;
+}
+
+.cc-key-row input {
+    flex: 1;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 14px;
+}
+
+.cc-key-link button {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #0045ac;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: inherit;
+}
