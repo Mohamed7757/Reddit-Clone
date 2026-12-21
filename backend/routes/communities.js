@@ -71,6 +71,13 @@ router.post(
 
         const { name, description } = req.body
 
+        const taken = await Community.exists({ name: String(name || '').trim().toLowerCase() })
+        if (taken) {
+            return res.status(409).json({
+                message: 'Community name already taken'
+            })
+        }
+
         try {
             const community = await Community.create({
                 name,

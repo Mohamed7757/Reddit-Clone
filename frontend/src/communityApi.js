@@ -1,4 +1,5 @@
-const API_URL = 'http://localhost:5000/api'
+import { API_BASE } from './config'
+const API_URL = API_BASE + '/api'
 
 async function request(method, path, body) {
     const headers = { 'Content-Type': 'application/json' }
@@ -71,7 +72,7 @@ export async function getCommunityPosts(
     })
 
     const response = await fetch(
-        `http://localhost:5000/communities/${communityId}/posts?${params}`
+        `${API_BASE}/communities/${communityId}/posts?${params}`
     )
 
     const data = await response.json()

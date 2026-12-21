@@ -1,10 +1,11 @@
+import { API_BASE } from '../config'
 
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router'
 import { getCurrentUser } from '../api'
 import './comments.css'
 
-const API_URL = 'http://localhost:5000'
+const API_URL = API_BASE
 
 function CommentItem({
     comment,

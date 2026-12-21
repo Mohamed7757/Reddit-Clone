@@ -11,6 +11,15 @@ async function start() {
 
         console.log('MongoDB connected successfully')
 
+        for (const model of Object.values(mongoose.models)) {
+            try {
+                await model.createIndexes()
+            } catch (error) {
+                console.error(`Index setup failed for ${model.modelName}:`, error.message)
+            }
+        }
+        console.log('Indexes ready')
+
         app.listen(port, () => {
             console.log(`Server running on port ${port}`)
         })

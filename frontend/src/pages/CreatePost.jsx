@@ -1,3 +1,4 @@
+import { API_BASE } from '../config'
 import './CreatePost.css'
 import { useState, useEffect } from 'react'
 import { getMyCommunities } from '../communityApi'
@@ -42,7 +43,7 @@ function CreatePost() {
         }
 
         try {
-            const response = await fetch('http://localhost:5000/posts', {
+            const response = await fetch(API_BASE + '/posts', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
