@@ -1,0 +1,104 @@
+const express = require('express')
+const { requireAuth } = require('../middleware/auth')
+const { asyncHandler, httpError } = require('../utils/helpers')
+
+const router = express.Router()
+
+const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models'
+
+// Models to try in order: if one is busy, try the next one
+function modelList() {
+    const models = [
+        process.env.GEMINI_MODEL,
+        'gemini-flash-lite-latest',
+        'gemini-flash-latest',
+        'gemini-3.8-flash'
+    ]
+    return [...new Set(models.filter(Boolean))]
+}
+
+// Send a prompt to Google Gemini and return its text answer
+async function askGemini(prompt) {
+    const apiKey = process.env.GEMINI_API_KEY
+    if (!apiKey) throw httpError(503, 'AI is not set up on the server')
+
+    const models = modelList()
+
+    for (let i = 0; i < models.length; i++) {
+        try {
+            return await askModel(models[i], prompt, apiKey)
+        } catch (err) {
+            // busy or unknown model: try the next one, otherwise stop
+            const isLast = i === models.length - 1
+            if (!err.tryNext || isLast) throw err
+            console.log(`Gemini model ${models[i]} failed, trying ${models[i + 1]}`)
+        }
+    }
+}
+
+// Ask one Gemini model
+async function askModel(model, prompt, apiKey) {
+    let response
+    let data
+
+    try {
+        response = await fetch(`${GEMINI_URL}/${model}:generateContent`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey
+            },
+            body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }]
+            }),
+            // give up if Gemini does not answer in 40 seconds
+            signal: AbortSignal.timeout(40000)
+        })
+        data = await response.json()
+    } catch (err) {
+        // timeout, no internet, or Google sent something that is not JSON
+        console.error('Gemini request failed:', err.name, err.message)
+        throw httpError(504, 'The AI took too long to answer, try again')
+    }
+
+    if (!response.ok) {
+        console.error(`Gemini error (${model}):`, data.error && data.error.message)
+        const error = httpError(502, 'The AI service could not answer, try again')
+        // 404 = model name not found, 429 = too many requests, 503 = model busy
+        error.tryNext = [404, 429, 500, 503].includes(response.status)
+        throw error
+    }
+
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text
+    if (!text) throw httpError(502, 'The AI service returned an empty answer')
+
+    return text.trim()
+}
+
+// ==========================================
+// AI: Write a description for a new community
+// ==========================================
+
+router.post(
+    '/community-description',
+    requireAuth,
+    asyncHandler(async (req, res) => {
+        const name = String(req.body.name || '').trim()
+
+        if (!/^[A-Za-z0-9_]{3,21}$/.test(name)) {
+            throw httpError(400, 'Type a valid community name first')
+        }
+
+        const prompt =
+            `Write a short, friendly description for a Reddit community called r/${name}. ` +
+            'Say what the community is about and who it is for. ' +
+            'Use at most 2 sentences and under 300 characters. ' +
+            'Reply with the description only, no quotes, no hashtags, no emojis.'
+
+        const description = await askGemini(prompt)
+
+        res.json({ description: description.slice(0, 500) })
+    })
+)
+
+module.exports = router
