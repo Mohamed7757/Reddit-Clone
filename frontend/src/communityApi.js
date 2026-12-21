@@ -1,8 +1,8 @@
 import { API_BASE } from './config'
 const API_URL = API_BASE + '/api'
 
-async function request(method, path, body) {
-    const headers = { 'Content-Type': 'application/json' }
+async function request(method, path, body, extraHeaders) {
+    const headers = { 'Content-Type': 'application/json', ...extraHeaders }
     const token = localStorage.getItem('token')
     if (token) {
         headers.Authorization = `Bearer ${token}`
@@ -14,7 +14,9 @@ async function request(method, path, body) {
     })
     const data = await response.json()
     if (!response.ok) {
-        throw new Error(data.message || 'Something went wrong')
+        const error = new Error(data.message || 'Something went wrong')
+        error.needsKey = data.needsKey
+        throw error
     }
     return data
 }
@@ -25,9 +27,25 @@ export function createCommunity(name, description) {
     return request('POST', '/communities', { name, description })
 }
 
+// The person's own Gemini key, saved only in their browser
+export function getAiKey() {
+    return localStorage.getItem('geminiKey') || ''
+}
+
+export function saveAiKey(key) {
+    if (key) localStorage.setItem('geminiKey', key)
+    else localStorage.removeItem('geminiKey')
+}
+
 // AI writes a description from the community name
 export function generateDescription(name) {
-    return request('POST', '/ai/community-description', { name })
+    const key = getAiKey()
+    return request(
+        'POST',
+        '/ai/community-description',
+        { name },
+        key ? { 'X-Gemini-Key': key } : {}
+    )
 }
 
 export function getCommunity(name) {

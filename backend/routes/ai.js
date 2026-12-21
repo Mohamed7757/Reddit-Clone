@@ -17,10 +17,19 @@ function modelList() {
     return [...new Set(models.filter(Boolean))]
 }
 
+// The person's own key (sent from their browser) wins, otherwise the server's key
+function pickKey(req) {
+    const userKey = String(req.get('x-gemini-key') || '').trim()
+    if (userKey && userKey.length < 200) return userKey
+    return process.env.GEMINI_API_KEY || null
+}
+
 // Send a prompt to Google Gemini and return its text answer
-async function askGemini(prompt) {
-    const apiKey = process.env.GEMINI_API_KEY
-    if (!apiKey) throw httpError(503, 'AI is not set up on the server')
+async function askGemini(prompt, apiKey) {
+    if (!apiKey) {
+        // needsKey tells the frontend to show the "paste your key" box
+        throw httpError(503, 'No AI key yet. Paste your free Gemini API key to use AI', { needsKey: true })
+    }
 
     const models = modelList()
 
@@ -62,7 +71,14 @@ async function askModel(model, prompt, apiKey) {
     }
 
     if (!response.ok) {
-        console.error(`Gemini error (${model}):`, data.error && data.error.message)
+        const message = (data.error && data.error.message) || ''
+        console.error(`Gemini error (${model}):`, message)
+
+        // a wrong or disabled key: no point trying other models
+        if (/api key/i.test(message) || response.status === 401 || response.status === 403) {
+            throw httpError(400, 'This Gemini API key is not valid, check it and try again', { needsKey: true })
+        }
+
         const error = httpError(502, 'The AI service could not answer, try again')
         // 404 = model name not found, 429 = too many requests, 503 = model busy
         error.tryNext = [404, 429, 500, 503].includes(response.status)
@@ -95,7 +111,7 @@ router.post(
             'Use at most 2 sentences and under 300 characters. ' +
             'Reply with the description only, no quotes, no hashtags, no emojis.'
 
-        const description = await askGemini(prompt)
+        const description = await askGemini(prompt, pickKey(req))
 
         res.json({ description: description.slice(0, 500) })
     })
