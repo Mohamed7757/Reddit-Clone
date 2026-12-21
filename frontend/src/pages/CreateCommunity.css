@@ -86,3 +86,28 @@
 .cc-submit:disabled {
     opacity: 0.6;
 }
+.create-community-desc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+}
+
+.create-community-desc-row label {
+    margin-top: 0;
+}
+
+.cc-ai {
+    background: #f6f7f8;
+    border: 1px solid #0045ac;
+    color: #0045ac;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.cc-ai:disabled {
+    opacity: 0.6;
+    cursor: default;
+}

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import Navbar from '../components/Navbar'
 import Sidebar from '../components/Sidebar'
 import { getCurrentUser } from '../api'
-import { createCommunity } from '../communityApi'
+import { createCommunity, generateDescription } from '../communityApi'
 import './Home.css'
 import './CreateCommunity.css'
 
@@ -14,6 +14,7 @@ function CreateCommunity() {
     const [description, setDescription] = useState('')
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
+    const [aiLoading, setAiLoading] = useState(false)
 
     async function handleSubmit(event) {
         event.preventDefault()
@@ -35,6 +36,27 @@ function CreateCommunity() {
             setError(err.message)
             setLoading(false)
         }
+    }
+
+    async function handleGenerate() {
+        if (!getCurrentUser()) {
+            navigate('/login')
+            return
+        }
+        if (!/^[A-Za-z0-9_]{3,21}$/.test(name.trim())) {
+            setError('Type a valid name first, then the AI can describe it')
+            return
+        }
+
+        setError('')
+        setAiLoading(true)
+        try {
+            const data = await generateDescription(name.trim())
+            setDescription(data.description)
+        } catch (err) {
+            setError(err.message)
+        }
+        setAiLoading(false)
     }
 
     return (
@@ -67,7 +89,17 @@ function CreateCommunity() {
                         </div>
                         <small>3-21 letters, numbers or underscores. It cannot be changed later.</small>
 
-                        <label>Description</label>
+                        <div className="create-community-desc-row">
+                            <label>Description</label>
+                            <button
+                                type="button"
+                                className="cc-ai"
+                                onClick={handleGenerate}
+                                disabled={aiLoading}
+                            >
+                                {aiLoading ? 'Writing...' : '✨ Generate with AI'}
+                            </button>
+                        </div>
                         <textarea
                             maxLength={500}
                             rows={4}

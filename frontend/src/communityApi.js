@@ -25,6 +25,11 @@ export function createCommunity(name, description) {
     return request('POST', '/communities', { name, description })
 }
 
+// AI writes a description from the community name
+export function generateDescription(name) {
+    return request('POST', '/ai/community-description', { name })
+}
+
 export function getCommunity(name) {
     return request('GET', `/communities/${enc(name)}`)
 }

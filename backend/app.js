@@ -9,6 +9,7 @@ app.use(express.json())
 app.use('/api/communities', require('./routes/communities'))
 app.use('/api/auth', require('./routes/auth'))
 app.use('/api/users', require('./routes/users'))
+app.use('/api/ai', require('./routes/ai'))
 app.use('/', require('./routes/posts'))
 
 const dist = path.join(__dirname, '..', 'frontend', 'dist')
