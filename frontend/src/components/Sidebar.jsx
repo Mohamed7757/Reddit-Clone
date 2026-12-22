@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router'
-import { FaHome, FaFire, FaCompass } from 'react-icons/fa'
+import { FaHome, FaCompass } from 'react-icons/fa'
 import { getCurrentUser } from '../api'
 import { getMyCommunities } from '../communityApi'
 import './Sidebar.css'
@@ -30,6 +30,17 @@ function Sidebar(props) {
                 >
                     <FaHome />
                     <span>Home</span>
+                </a>
+
+                <a
+                    href="#"
+                    onClick={(e) => {
+                        e.preventDefault()
+                        navigate('/communities')
+                    }}
+                >
+                    <FaCompass />
+                    <span>Explore communities</span>
                 </a>
             </div>
 
