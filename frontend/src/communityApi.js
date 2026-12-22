@@ -48,6 +48,16 @@ export function generateDescription(name) {
     )
 }
 
+export function summarizePost(postId) {
+    const key = getAiKey()
+    return request(
+        'POST',
+        `/ai/posts/${enc(postId)}/summary`,
+        {},
+        key ? { 'X-Gemini-Key': key } : {}
+    )
+}
+
 export function getCommunity(name) {
     return request('GET', `/communities/${enc(name)}`)
 }

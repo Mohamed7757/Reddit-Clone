@@ -1,4 +1,6 @@
 const express = require('express')
+const mongoose = require('mongoose')
+const Post = require('../models/Post')
 const { requireAuth } = require('../middleware/auth')
 const { asyncHandler, httpError } = require('../utils/helpers')
 
@@ -114,6 +116,43 @@ router.post(
         const description = await askGemini(prompt, pickKey(req))
 
         res.json({ description: description.slice(0, 500) })
+    })
+)
+
+// ==========================================
+// AI: Summarize a post
+// ==========================================
+
+router.post(
+    '/posts/:postId/summary',
+    requireAuth,
+    asyncHandler(async (req, res) => {
+        const { postId } = req.params
+
+        if (!mongoose.isValidObjectId(postId)) {
+            throw httpError(404, 'Post not found')
+        }
+
+        const post = await Post.findById(postId)
+        if (!post) {
+            throw httpError(404, 'Post not found')
+        }
+
+        const content = String(post.content || '').trim()
+        if (!content) {
+            throw httpError(400, 'This post has no text to summarize')
+        }
+
+        const prompt =
+            'Summarize this Reddit post in at most 3 short sentences. ' +
+            'Keep the main point and any question the author asks. ' +
+            'Reply with the summary only, no title, no quotes, no emojis.\n\n' +
+            `Title: ${post.title}\n\n` +
+            `Post:\n${content.slice(0, 8000)}`
+
+        const summary = await askGemini(prompt, pickKey(req))
+
+        res.json({ summary: summary.slice(0, 1000) })
     })
 )
 

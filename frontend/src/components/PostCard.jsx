@@ -3,6 +3,7 @@ import { API_BASE } from '../config'
 import './PostCard.css'
 import { UpArrow, DownArrow } from './VoteArrows'
 import { FaRegCommentAlt } from 'react-icons/fa'
+import { HiOutlineSparkles } from 'react-icons/hi'
 import { FiMoreHorizontal } from 'react-icons/fi'
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router'
@@ -10,7 +11,8 @@ import Comments from './comments'
 import {
     getCommunityById,
     joinCommunity,
-    leaveCommunity
+    leaveCommunity,
+    summarizePost
 } from '../communityApi'
 import { getCurrentUser } from '../api'
 
@@ -45,6 +47,10 @@ function PostCard({ post, communityName, isModerator }) {
     const [displayContent, setDisplayContent] = useState(post.content || '')
 
     const [community, setCommunity] = useState(null)
+
+    const [summary, setSummary] = useState('')
+    const [summaryError, setSummaryError] = useState('')
+    const [summaryLoading, setSummaryLoading] = useState(false)
 
     useEffect(() => {
         setVotes(post.score || 0)
@@ -104,6 +110,34 @@ function PostCard({ post, communityName, isModerator }) {
             setCommunity(updatedCommunity)
         } catch (error) {
             console.error('Join/Leave error:', error)
+        }
+    }
+
+    async function handleSummarize() {
+        if (!currentUser) {
+            navigate('/login')
+            return
+        }
+
+        if (summary) {
+            setSummary('')
+            return
+        }
+
+        setSummaryLoading(true)
+        setSummaryError('')
+
+        try {
+            const data = await summarizePost(postId)
+            setSummary(data.summary)
+        } catch (error) {
+            setSummaryError(
+                error.needsKey
+                    ? 'AI is not set up yet. Add your Gemini key on the Create Community page.'
+                    : error.message
+            )
+        } finally {
+            setSummaryLoading(false)
         }
     }
 
@@ -402,7 +436,37 @@ function PostCard({ post, communityName, isModerator }) {
                     </span>
                 </button>
 
+                {displayContent.trim() && (
+                    <button
+                        className="comments-btn summary-btn"
+                        onClick={handleSummarize}
+                        disabled={summaryLoading}
+                    >
+                        <HiOutlineSparkles />
+                        <span>
+                            {summaryLoading
+                                ? 'Summarizing...'
+                                : summary
+                                    ? 'Hide summary'
+                                    : 'Summarize with AI'}
+                        </span>
+                    </button>
+                )}
+
             </div>
+
+            {summary && (
+                <div className="post-summary">
+                    <div className="post-summary-label">
+                        <HiOutlineSparkles /> AI summary
+                    </div>
+                    <p>{summary}</p>
+                </div>
+            )}
+
+            {summaryError && (
+                <p className="post-summary-error">{summaryError}</p>
+            )}
 
             {commentsOpen && (
                 <Comments

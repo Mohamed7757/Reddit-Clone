@@ -1,5 +1,6 @@
 
 const express = require('express')
+const mongoose = require('mongoose')
 const Post = require('../models/Post')
 const { requireAuth } = require('../middleware/auth')
 const Comment = require('../models/Comment')
@@ -10,10 +11,36 @@ const router = express.Router()
 // Voting
 // ==========================================
 
+async function applyVote(postId, userId, value) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+        const added = await Post.findOneAndUpdate(
+            { _id: postId, 'votes.userId': { $ne: userId } },
+            { $push: { votes: { userId, value } } },
+            { new: true }
+        )
+        if (added) return added
+
+        const switched = await Post.findOneAndUpdate(
+            { _id: postId, votes: { $elemMatch: { userId, value: -value } } },
+            { $set: { 'votes.$.value': value } },
+            { new: true }
+        )
+        if (switched) return switched
+
+        const removed = await Post.findOneAndUpdate(
+            { _id: postId, votes: { $elemMatch: { userId, value } } },
+            { $pull: { votes: { userId } } },
+            { new: true }
+        )
+        if (removed) return removed
+    }
+    return null
+}
+
 router.post('/posts/:postId/vote', requireAuth, async (req, res, next) => {
     try {
         const postId = req.params.postId
-        const userId = req.userId
+        const userId = String(req.userId)
         const { value } = req.body
 
         if (value !== 1 && value !== -1) {
@@ -22,34 +49,22 @@ router.post('/posts/:postId/vote', requireAuth, async (req, res, next) => {
             })
         }
 
-        const post = await Post.findById(postId)
-
-        if (!post) {
+        if (!mongoose.isValidObjectId(postId) || !(await Post.exists({ _id: postId }))) {
             return res.status(404).json({
                 message: 'Post not found'
             })
         }
 
-        const existingVote = post.votes.find(
-            vote => String(vote.userId) === String(userId)
-        )
+        const post = await applyVote(postId, userId, value)
 
-        if (existingVote) {
-            if (existingVote.value === value) {
-                post.votes = post.votes.filter(
-                    vote => String(vote.userId) !== String(userId)
-                )
-            } else {
-                existingVote.value = value
-            }
-        } else {
-            post.votes.push({ userId, value })
+        if (!post) {
+            return res.status(409).json({
+                message: 'Too many votes at once, try again'
+            })
         }
 
-        await post.save()
-
         const userVote = post.votes.find(
-            vote => String(vote.userId) === String(userId)
+            vote => String(vote.userId) === userId
         )
 
         res.json({
