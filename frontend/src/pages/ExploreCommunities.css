@@ -1,0 +1,67 @@
+.explore-title {
+    margin: 0 0 20px;
+}
+
+.explore-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.explore-card {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+}
+
+.explore-card:hover {
+    border-color: #ff4500;
+}
+
+.explore-avatar {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #ff4500;
+    color: white;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.explore-text h3 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.explore-members {
+    margin: 4px 0 0;
+    color: #777;
+    font-size: 14px;
+}
+
+.explore-description {
+    margin: 8px 0 0;
+    color: #333;
+    font-size: 15px;
+}
+
+.explore-empty {
+    text-align: center;
+    color: #777;
+    margin-top: 40px;
+}
+
+.explore-error {
+    background: #fde8e8;
+    color: #b42318;
+    padding: 10px 14px;
+    border-radius: 8px;
+}
